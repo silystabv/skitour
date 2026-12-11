@@ -248,7 +248,7 @@ function tekenLijst() {
   al.textContent = regels.join(' ');
   al.classList.toggle('aan', regels.length > 0);
 
-  $('samen').innerHTML = `<b>${km(route.piste_km)} km piste</b>, ${route.liften} liften. Vertrek ${uur(route.start)} uur, terug rond ${uur(route.einde)} uur.`;
+  $('samen').innerHTML = `<b>${km(route.piste_km)} km piste</b>, ${route.liften} liften. Vertrek ${uur(route.start)} uur, terug rond ${uur(route.einde)} uur. <a href="skitour-3-vallees.pdf" target="_blank" rel="noopener" style="color:#1565C8;font-weight:600">Pdf</a>`;
   let h = '', et = null;
   for (const b of route.blokken) {
     if (b.pauze) h += `<div class="pauze">${esc(b.pauze)}</div>`;
@@ -256,7 +256,8 @@ function tekenLijst() {
     h += `<button class="blok${b.status === 'dicht' ? ' dicht' : ''}" data-i="${b.n - 1}">${schijf(b)}<span class="mid"><div class="naam">${titel(b)}</div><div class="meta">${meta(b)}</div>${b.status === 'dicht' ? `<span class="dichtlabel">Dicht${b.dicht.length ? ': ' + esc(b.dicht.join(', ')) : ''}</span>` : ''}</span><span class="uur">${uur(b.om)}</span></button>`;
   }
   $('stappen').innerHTML = h;
-  let x = '<h3>Uiterste uren</h3><table>';
+  let x = '<h3>Zonder verbinding</h3><p>De app toont zonder bereik de laatst geladen route, en de gps-stip blijft werken. Bewaar voor de zekerheid ook de pdf op je gsm (Delen, Bewaar in Bestanden).</p><a class="dl" href="skitour-3-vallees.pdf" target="_blank" rel="noopener">Open de pdf</a>';
+  x += '<h3>Uiterste uren</h3><table>';
   for (const u of route.uiterste) x += `<tr><td>${esc(u.naam)}<br><span style="color:#5B6B76">${esc(u.waarvoor)}</span></td><td>${u.status === 'open' ? uur(u.sluit) : '<span style="color:#B3121A">dicht</span>'}</td></tr>`;
   x += '</table>';
   x += '<h3>Als het uitloopt</h3><ul><li>Later dan 14.45 uur terug in Mottaret: sla La Masse over en ga met Plattières en Côte Brune naar Val Thorens.</li><li>Niet naar Méribel-Centre afdalen: daar is geen lift open om terug te komen.</li><li>Tijd over op het einde: Funitel Péclet vlak bij het hotel.</li></ul>';

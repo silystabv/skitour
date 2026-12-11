@@ -1,8 +1,9 @@
 // Offline: de app zelf uit de cache, route en status altijd eerst van het net.
-const CACHE = 'skitour-v1';
-const SCHIL = ['./', 'index.html', 'lib/leaflet.js', 'lib/leaflet.css', 'icon-180.png', 'manifest.webmanifest'];
+const CACHE = 'skitour-v2';
+const SCHIL = ['./', 'index.html', 'lib/leaflet.js', 'lib/leaflet.css', 'icon-180.png', 'manifest.webmanifest',
+  'route.json', 'netwerk.json', 'skitour-3-vallees.pdf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SCHIL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.endsWith('-tegels')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -11,7 +12,7 @@ self.addEventListener('fetch', e => {
   const tegel = url.hostname.endsWith('tile.openstreetmap.org');
   if (!eigen && !tegel) return;
   if (tegel) {  // kaarttegels: cache eerst
-    e.respondWith(caches.open(CACHE + '-tegels').then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }))));
+    e.respondWith(caches.open('skitour-tegels').then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }))));
     return;
   }
   // eigen bestanden: net eerst, cache als reserve (zonder de ?t= van het verversen)
