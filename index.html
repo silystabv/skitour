@@ -41,10 +41,11 @@ button{font:inherit;color:inherit}
 .knop{min-width:48px;height:48px;padding:0 14px;border-radius:24px;border:0;background:var(--wit);box-shadow:0 1px 6px rgba(15,30,40,.3);font:600 14px var(--rond);display:flex;align-items:center;gap:6px}
 .knop.aan{background:var(--inkt);color:#fff}
 .knop svg{width:20px;height:20px}
-.knoppen.boven{top:10px;bottom:auto}
-.knoppen.boven .knop{height:44px;justify-content:center}
+.knoppen.boven{top:10px;bottom:auto;gap:6px}
+.knoppen.boven .knop{height:40px;justify-content:center}
 #zegt{position:absolute;left:10px;right:118px;top:10px;z-index:500;border:0;text-align:left;background:var(--inkt);color:#fff;border-radius:14px;padding:10px 12px;font:600 15px/1.3 var(--tekst);display:none;box-shadow:0 1px 6px rgba(15,30,40,.3)}
 #zegt.aan{display:block}
+#zegt.coach{background:#B3005E}
 .lid{position:absolute;transform:translate(-50%,-100%);margin-top:-9px;padding:4px 8px;border-radius:11px;color:#fff;font:700 12px/1 var(--rond);white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,30,40,.4)}
 .lid::after{content:'';position:absolute;left:50%;bottom:-11px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:inherit;border:2px solid #fff}
 .lid.oud{opacity:.55}
@@ -83,16 +84,18 @@ button{font:inherit;color:inherit}
 .chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px/1 var(--rond);font-style:normal}
 .chip.oud{opacity:.6}
 .chip span{color:var(--grijs)}
-dialog#groepvak{border:0;border-radius:18px;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);width:min(92vw,400px);max-height:86dvh;overflow:auto;color:var(--inkt);font-family:var(--tekst)}
-dialog#groepvak::backdrop{background:rgba(15,30,40,.5)}
-#groepvak h2{font:700 20px/1.2 var(--rond);margin:0 0 4px}
-#groepvak p{font-size:14px;line-height:1.45;margin:0 0 12px;color:var(--grijs)}
-#groepvak label{display:block;font:600 13.5px var(--tekst);margin:0 0 10px}
-#groepvak input{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1.5px solid var(--lijn);border-radius:10px;font:500 17px var(--tekst);color:var(--inkt);background:var(--wit)}
-#groepvak .rij{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
-#groepvak button{min-height:46px;padding:0 16px;border-radius:23px;border:1.5px solid var(--lijn);background:var(--wit);font:600 15px var(--rond)}
-#groepvak button.vol{background:var(--inkt);color:#fff;border-color:var(--inkt)}
-#g-stand{font-weight:600;color:var(--inkt) !important}
+dialog.vak{border:0;border-radius:18px;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);width:min(92vw,400px);max-height:86dvh;overflow:auto;color:var(--inkt);font-family:var(--tekst)}
+dialog.vak::backdrop{background:rgba(15,30,40,.5)}
+.vak h2{font:700 20px/1.2 var(--rond);margin:0 0 4px}
+.vak p{font-size:14px;line-height:1.45;margin:0 0 12px;color:var(--grijs)}
+.vak label{display:block;font:600 13.5px var(--tekst);margin:0 0 10px}
+.vak input{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1.5px solid var(--lijn);border-radius:10px;font:500 17px var(--tekst);color:var(--inkt);background:var(--wit)}
+.vak .rij{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.vak button{min-height:46px;padding:0 16px;border-radius:23px;border:1.5px solid var(--lijn);background:var(--wit);font:600 15px var(--rond)}
+.vak button.vol{background:var(--inkt);color:#fff;border-color:var(--inkt)}
+.vak a.vol{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:23px;background:var(--inkt);color:#fff;font:600 15px var(--rond);text-decoration:none}
+#g-stand,#m-stand{font-weight:600;color:var(--inkt) !important}
+#m-stand:empty{display:none}
 #g-leden .lidrij{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--lijn);border-radius:0;background:none;padding:10px 0;min-height:0;font:inherit}
 #g-leden .lidrij i{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px/1 var(--rond);font-style:normal}
 #g-leden .lidrij b{display:block;font:600 16px/1.2 var(--tekst)}
@@ -156,6 +159,14 @@ h2.etappe{font:700 15px/1.2 var(--rond);margin:0;padding:16px 14px 6px;position:
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/></svg>
       <span>Stem</span>
     </button>
+    <button class="knop" id="coachknop" aria-pressed="false" aria-label="Coach: grappige aanmoediging aan of uit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.6 5 5.6 5 10.2a5 5 0 0 1-10 0c0-2 .9-3.4 2-4.4.3 1.6 1 2.4 1.9 2.6C10.6 8.600 10.800 5.600 12 3z"/></svg>
+      <span>Coach</span>
+    </button>
+    <button class="knop" id="muziekknop" aria-label="Muziek: de afspeellijst in Spotify">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>
+      <span>Muziek</span>
+    </button>
     <button class="knop" id="groepknop" aria-label="Groep: elkaars locatie">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M17.5 14.3c2 .4 3.2 1.9 3.6 4.2"/></svg>
       <span>Groep</span>
@@ -182,7 +193,7 @@ h2.etappe{font:700 15px/1.2 var(--rond);margin:0;padding:16px 14px 6px;position:
   </div>
 </section>
 
-<dialog id="groepvak" aria-labelledby="g-titel">
+<dialog id="groepvak" class="vak" aria-labelledby="g-titel">
   <h2 id="g-titel">Groep</h2>
   <p>Zie elkaar op de kaart. Iedereen vult dezelfde groepscode in.</p>
   <label>Voornaam<input id="g-naam" maxlength="16" autocomplete="given-name" enterkeyhint="next"></label>
@@ -195,6 +206,17 @@ h2.etappe{font:700 15px/1.2 var(--rond);margin:0;padding:16px 14px 6px;position:
   <div id="g-leden"></div>
   <p style="margin-top:14px">Alleen je voornaam en je laatste positie gaan naar de server, en alleen wie de code heeft ziet ze. Na 12 uur is alles gewist. Delen werkt zolang de app open staat met het scherm aan.</p>
   <div class="rij"><button id="g-dicht">Sluiten</button></div>
+</dialog>
+
+<dialog id="muziekvak" class="vak" aria-labelledby="m-titel">
+  <h2 id="m-titel">Muziek</h2>
+  <p id="m-uitleg"></p>
+  <div class="rij"><a class="vol" id="m-open" target="_blank" rel="noopener">Open in Spotify</a></div>
+  <p>Zet de lijst op in Spotify en kom terug naar deze app. De muziek speelt door, de stem en de coach praten erbovenop.</p>
+  <label>Link van de afspeellijst<input id="m-link" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" placeholder="Plak hier de link uit Spotify"></label>
+  <p id="m-stand"></p>
+  <p>In Spotify: open de lijst, tik op de drie puntjes, Delen, Kopieer link. Plak ze hier een keer; met "Stuur de code door" bij Groep krijgen de anderen ze mee.</p>
+  <div class="rij"><button id="m-dicht">Sluiten</button></div>
 </dialog>
 
 <script src="lib/leaflet.js"></script>
@@ -329,7 +351,7 @@ function tekenLijst() {
     h += `<button class="blok${b.status === 'dicht' ? ' dicht' : ''}" data-i="${b.n - 1}">${schijf(b)}<span class="mid"><div class="naam">${titel(b)}</div><div class="meta">${meta(b)}</div>${b.status === 'dicht' ? `<span class="dichtlabel">Dicht${b.dicht.length ? ': ' + esc(b.dicht.join(', ')) : ''}</span>` : ''}</span><span class="uur">${uur(b.om)}</span></button>`;
   }
   $('stappen').innerHTML = h;
-  let x = '<h3>Stem en groep</h3><p>Zet rechtsboven Stem aan en je hoort in je oortjes welke lift en welke piste volgt, wanneer je van piste wisselt en wanneer je van de route af bent. Tik op de zwarte melding om de stap opnieuw te horen. Bij Groep zie je elkaar op de kaart.</p><p>Hou de app open met het scherm aan: op een iPhone stoppen gps en stem van een web-app zodra het scherm uit gaat. De app houdt het scherm zelf wakker. Zet de helderheid laag en neem een powerbank mee.</p>';
+  let x = '<h3>Stem, coach, muziek en groep</h3><p>Zet rechtsboven Stem aan en je hoort in je oortjes welke lift en welke piste volgt, wanneer je van piste wisselt en wanneer je van de route af bent. Tik op de zwarte melding om de stap opnieuw te horen. Bij Groep zie je elkaar op de kaart.</p><p>De Coach moedigt je onderweg aan, met een knipoog: bij elke tien kilometer, op de lift, in elke vallei en aan de aankomst. Wie liever alleen de aanwijzingen hoort, zet Coach uit. Muziek opent de afspeellijst in Spotify; kom daarna terug naar deze app.</p><p>Hou de app open met het scherm aan: op een iPhone stoppen gps en stem van een web-app zodra het scherm uit gaat. De app houdt het scherm zelf wakker. Zet de helderheid laag en neem een powerbank mee.</p>';
   x += SIM ? '<a class="dl" href="./">Stop de proefrit</a>' : '<a class="dl" href="?sim=4">Proefrit: speel de route af</a>';
   x += '<h3>Zonder verbinding</h3><p>De app toont zonder bereik de laatst geladen route, en de gps-stip en de stem blijven werken. Alleen elkaars locatie heeft bereik nodig. Bewaar voor de zekerheid ook de pdf op je gsm (Delen, Bewaar in Bestanden).</p><a class="dl" href="skitour-3-vallees.pdf" target="_blank" rel="noopener">Open de pdf</a>';
   x += '<h3>Uiterste uren</h3><table>';
@@ -429,20 +451,26 @@ const stem = {aan: lees('skitour-stem') === '1', kan: 'speechSynthesis' in windo
 const logboek = [];
 function kiesStem() {
   const vs = speechSynthesis.getVoices().map(v => [v, v.lang.replace('_', '-')]);
-  const v = vs.find(x => x[1] === 'nl-BE') || vs.find(x => x[1] === 'nl-NL') || vs.find(x => x[1].startsWith('nl'));
+  const beter = x => /verbeterd|enhanced|premium/i.test(x[0].name);   // de betere stem, als die op het toestel gedownload is
+  const v = vs.find(x => x[1] === 'nl-BE' && beter(x)) || vs.find(x => x[1] === 'nl-BE') || vs.find(x => x[1] === 'nl-NL' && beter(x))
+    || vs.find(x => x[1] === 'nl-NL') || vs.find(x => x[1].startsWith('nl'));
   stem.voice = v ? v[0] : null;
 }
 if (stem.kan) { kiesStem(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', kiesStem); }
-let zegtKlok = null;
-function zeg(tekst, voorrang) {
+let zegtKlok = null, navTot = 0;
+function zeg(tekst, voorrang, alsCoach) {
   const t = nuMin();
-  logboek.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')} ${tekst}`);
+  logboek.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')} ${alsCoach ? '[coach] ' : ''}${tekst}`);
   if (par.has('log')) { let pre = $('testlog'); if (!pre) { pre = document.createElement('pre'); pre.id = 'testlog'; pre.hidden = true; document.body.appendChild(pre); } pre.textContent = logboek.join('\n'); }
   const z = $('zegt');
-  z.textContent = tekst; z.classList.add('aan');
-  clearTimeout(zegtKlok); zegtKlok = setTimeout(() => z.classList.remove('aan'), 10000);
+  if (!alsCoach) navTot = Date.now() + 6000;
+  if (!alsCoach || Date.now() >= navTot) {      // een grap duwt een verse aanwijzing niet van het scherm
+    z.textContent = tekst; z.classList.add('aan'); z.classList.toggle('coach', !!alsCoach);
+    clearTimeout(zegtKlok); zegtKlok = setTimeout(() => z.classList.remove('aan'), alsCoach ? 14000 : 10000);
+  }
   if (!stem.aan || !stem.kan) return;
   const u = new SpeechSynthesisUtterance(tekst);
+  if (alsCoach) { u.pitch = 1.12; u.rate = 1.03; }
   u.lang = stem.voice ? stem.voice.lang.replace('_', '-') : 'nl-NL';
   if (stem.voice) u.voice = stem.voice;
   stem.vast = u;   // iOS ruimt een zin zonder verwijzing soms op voor hij uitgesproken is
@@ -514,15 +542,20 @@ function onderweg(s) {
     zeg(`Bijna ${b.omlaag ? 'beneden' : 'boven'}. Daarna ${doelNaam(v)}.`);
   }
 }
+function gedaanKm(s) {      // pistekilometers tot hier
+  let g = 0;
+  for (let i = 0; i < gpsStap; i++) if (route.blokken[i].soort === 'afdaling') g += route.blokken[i].km;
+  const b = route.blokken[gpsStap];
+  if (s && s.i === gpsStap && b.soort === 'afdaling') g += b.km * s.langs / b._tot;
+  return g;
+}
 function toonLive() {
   const el = $('live'); if (!el) return;
   const s = laatsteS;
   if (!route || !s || gpsStap === null || huidig !== gpsStap || s.i !== gpsStap || s.d > 160) { el.innerHTML = ''; return; }
   const b = route.blokken[gpsStap], delen = [];
   if (b.soort === 'afdaling') delen.push(`<span>nog ${afst(s.rest)}</span>`);
-  let gedaan = 0;
-  for (let i = 0; i < gpsStap; i++) if (route.blokken[i].soort === 'afdaling') gedaan += route.blokken[i].km;
-  if (b.soort === 'afdaling') gedaan += b.km * s.langs / b._tot;
+  const gedaan = gedaanKm(s);
   delen.push(`<span class="zacht">${km(gedaan)} van ${km(route.piste_km)} km gedaan</span>`);
   const d = schemaVerschil(gpsStap, s.langs / b._tot);
   if (d !== null && Math.abs(d) >= 3) delen.push(`<span class="${d > 0 ? 'achter' : 'voor'}">${Math.round(Math.abs(d))} min ${d > 0 ? 'achter' : 'voor'} op schema</span>`);
@@ -545,12 +578,161 @@ $('stemknop').classList.toggle('aan', stem.aan); $('stemknop').setAttribute('ari
 // Na het opnieuw openen mag een iPhone pas spreken na een eerste tik op het scherm.
 if (stem.aan && stem.kan) addEventListener('pointerdown', () => { if (stem.los) return; stem.los = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; try { speechSynthesis.speak(u); } catch (e) {} }, {once: true, capture: true});
 
+// --- coach: de motivatiestem, met een knipoog ---
+// Praat nooit door een aanwijzing heen: de zinnen komen in de wachtrij en een nieuwe aanwijzing kapt ze af.
+const coach = {aan: lees('skitour-coach') !== '0', laatst: -99, vorig: null, beurt: {}, klaar: {}, voor: null, achter: null};
+if (!SIM) try { const o = JSON.parse(lees('skitour-coachklaar') || 'null'); if (o && o.d === new Date().toDateString()) coach.klaar = o.k || {}; } catch (e) {}
+const ZIN = {
+  lift: [
+    'Even zitten. Dit is het enige moment van de dag dat je betaalt om stil te zitten. Drink een slok.',
+    'Schud de benen los en kijk eens rond. Dit is je bureau vandaag.',
+    'Goed geskied. Tijd om iets te eten. Nee, lippenbalsem telt niet.',
+    'Rust even. Wie nu een handschoen laat vallen, trakteert vanavond.',
+    'Mooi tempo. De lift is de enige plek waar niemand je inhaalt. Geniet ervan.',
+    'Schouders los, kaak los. Je kijkt alsof je belastingbrief net is aangekomen.',
+    'Je bent goed bezig. Dat zeg ik niet tegen iedereen. Wel tegen iedereen met deze app.',
+    'Rust even uit. De berg loopt niet weg. Jij straks hopelijk ook niet.',
+    'Even nakijken: bril, handschoenen, stokken, goesting. Alles mee? Dan is het goed.',
+    'Je zit. Onthoud dit gevoel, het duurt maar een paar minuten.',
+    'Tijd voor een slok water. Glühwein is geen water, ik heb het nagekeken.'],
+  midden: [
+    'Lekker bezig! Knieën gebogen, blik vooruit. En lachen, er kan altijd een fotograaf staan.',
+    'Voel je de benen branden? Dat is geen pijn, dat is het ontbijt dat vertrekt.',
+    'Mooie bochten! Op een schaal van pizzapunt tot wereldbeker zit je al een eind.',
+    'Blijven ademen. Je skiet beter dan je denkt. Niet veel beter, maar toch.',
+    'Hou vol! Beneden wacht een lift, en liften hebben stoelen.',
+    'Zo ja! Je skiet alsof er beneden gratis frieten zijn.',
+    'Mooi zo. De berg doet het werk, jij moet alleen sturen.',
+    'Goed bezig! En als iemand je inhaalt: laat maar gaan. Die moet beneden ook op de lift wachten.',
+    'Benen als pudding? Pudding kan blijkbaar ook skiën. Chapeau.',
+    'Je stijl is vandaag uitstekend. Ik kan je niet zien, maar ik voel het.',
+    'Halverwege deze afdaling. Laat de schouders even zakken, ze hangen bij je oren.'],
+  af: [
+    'Geen zorgen, zelfs de pistenbully rijdt al eens verkeerd.',
+    'Dat heet verkennen. Maar de route ligt wel ergens anders.'],
+  km: {
+    10: 'Tien kilometer! De koffie begint te werken. Mooi begin.',
+    20: 'Twintig kilometer. Je dijen hebben een klacht ingediend. Ze is geweigerd. Doorgaan!',
+    30: 'Dertig kilometer. Andere mensen zitten nu aan hun tweede warme chocomelk. Jij niet. Jij bent een machine.',
+    40: 'Veertig kilometer. Je benen willen een vakbond oprichten. Niet op ingaan. Wel drinken. Water, bedoel ik.',
+    50: 'Vijftig kilometer! Daar doet een normale mens twee dagen over. Maar normaal hebben we thuisgelaten.',
+    60: 'Zestig kilometer. Je skischoenen ruiken ze tot in het dal. Hou vol, het einde komt in zicht.',
+    70: 'Zeventig kilometer! Je bent vandaag meer gedaald dan de beurs in 2008. Nog even!'},
+  top: [
+    [/Orelle-Caron|Cime Caron/, ['Cime Caron, 3200 meter, het dak van de dag. De lucht is daar dun, dus boven niet te veel praten.']],
+    [/Mont Vallon/, ['Mont Vallon, bijna 3000 meter. Wat volgt is een van de mooiste afdalingen van het gebied. Geen druk.']],
+    [/Pointe de la Masse/, ['Pointe de la Masse, 2804 meter. Het mooiste uitzicht van de dag. Poets alvast je skibril.',
+      'Nog een keer La Masse. Omdat het kan. En omdat de kilometers ergens vandaan moeten komen.']]],
+  vallei: [
+    [/Orelle/, 'Op naar Orelle, de vierde vallei. Ja, de vierde. De naam Les Trois Vallées dateert van voor iemand kon tellen.'],
+    [/^Méribel/, 'Welkom in Méribel. Half Engeland skiet hier. Links houden helpt niet.'],
+    [/^Courchevel/, 'Courchevel! Hier kost een koffie meer dan je skipas. Kijken mag, bestellen is op eigen risico.'],
+    [/Les Menuires/, 'Op naar Les Menuires. Het lelijkste dorp, de mooiste pistes. Niemand is perfect.']]
+};
+function onthoudCoach() { bewaar('skitour-coachklaar', JSON.stringify({d: new Date().toDateString(), k: coach.klaar})); }
+function moedig(sleutel, tekst) {      // met een sleutel: één keer per dag
+  if (!coach.aan || (sleutel && coach.klaar[sleutel])) return false;
+  if (sleutel) { coach.klaar[sleutel] = 1; onthoudCoach(); }
+  coach.laatst = nuMin();
+  zeg(tekst, false, true);
+  return true;
+}
+function uitDeHoed(naam) {             // om de beurt, met een willekeurig begin, zodat niet iedereen hetzelfde hoort
+  const rij = ZIN[naam];
+  coach.beurt[naam] = ((naam in coach.beurt ? coach.beurt[naam] : Math.floor(Math.random() * rij.length)) + 1) % rij.length;
+  return rij[coach.beurt[naam]];
+}
+const coachRust = () => nuMin() - coach.laatst >= 10 || nuMin() < coach.laatst;
+// Bij het begin van een stap: hoogstens één zin, de belangrijkste eerst.
+function coachStap(i) {
+  if (!coach.aan) return;
+  const bl = route.blokken, b = bl[i], T = Math.round(route.piste_km);
+  const laatsteLift = bl.reduce((a, x, k) => x.soort === 'lift' ? k : a, -1), laatsteAf = bl.reduce((a, x, k) => x.soort === 'afdaling' ? k : a, -1);
+  if (i === bl.length - 1 && b.soort === 'voet') { moedig('aankomst', `Je bent er! ${T} kilometer piste op één dag. Proficiat, held. Je benen zeggen morgen niks meer tegen je, maar het was het waard. En nu: après-ski!`); return; }
+  if (i <= 2 && moedig('start', `${nuMin() < 720 ? 'Goeiemorgen' : 'Hallo'}! Ik ben je coach voor vandaag. Op het menu: ${T} kilometer piste. Dat is geen skidag meer, dat is een dienstreis. Begin rustig en ski de benen warm. En onthoud: wie eerst beneden is, wint helemaal niks.`)) return;
+  if (b.pauze) {
+    const rest = Math.round(bl.slice(i).reduce((a, x) => a + (x.soort === 'afdaling' ? x.km : 0), 0));
+    if (moedig('pauze' + i, `Pauze! Je hebt ze verdiend. Eet iets deftigs en drink water. Hou het kort, geen driegangenmenu: er wacht nog ${rest} kilometer.`)) return;
+  }
+  if (/^Extra/.test(b.etappe) && moedig('rond', `De toer van de drie valleien is rond! Wie nu stopt, is verstandig. Wij gaan voor de ${T} kilometer, dus: bonuslussen. Niemand heeft gezegd dat dit een goed idee was.`)) return;
+  if (i === laatsteLift && moedig('laatstelift', 'De laatste lift van de dag. Neem afscheid, hij gaat je missen.')) return;
+  if (i === laatsteAf && moedig('laatsteaf', 'De laatste afdaling. Ski ze zoals de eerste, maar dan met minder benen.')) return;
+  if (b.soort === 'lift') for (const [re, zinnen] of ZIN.top) if (re.test(b.naam)) {
+    const keer = bl.slice(0, i).filter(x => x.soort === 'lift' && re.test(x.naam)).length;
+    if (zinnen[keer] && moedig('top' + re.source + keer, zinnen[keer])) return;
+  }
+  for (const [re, zin] of ZIN.vallei) if (re.test(b.etappe) && moedig('vallei' + re.source, zin)) return;
+  if (b.soort !== 'lift') return;
+  const d = schemaVerschil(i, 0);
+  if (d !== null && d <= -10 && (coach.voor === null || Math.abs(d - coach.voor) >= 10)) {
+    coach.voor = d;
+    if (moedig('', `Je ligt ${Math.round(-d / 5) * 5} minuten voor op het schema. Ofwel ski je snel, ofwel heb ik slecht gerekend. Ik gok op het eerste.`)) return;
+  }
+  if (d !== null && d >= 15 && (coach.achter === null || Math.abs(d - coach.achter) >= 10)) {
+    coach.achter = d;
+    if (moedig('', 'Geen paniek. Stops kort houden en wat minder foto\'s, dan halen we dat in.')) return;
+  }
+  if (b.min < 6 || !coachRust()) return;
+  if (nuMin() >= 14.5 * 60 && moedig('moe', 'De benen worden moe op dit uur, dat is normaal. Ski met controle: liever een bocht te veel dan een gips te veel.')) return;
+  moedig('', uitDeHoed('lift'));
+}
+// Onderweg: de kilometerpalen, en halverwege een lange afdaling een duwtje.
+function coachOnderweg(s) {
+  if (!coach.aan) return;
+  const g = gedaanKm(s), vorig = coach.vorig, tot = route.piste_km, b = route.blokken[gpsStap];
+  coach.vorig = g;
+  if (vorig === null || g < vorig || g - vorig > 6.5) return;      // pas geopend, terug gesprongen of een heel stuk overgeslagen: niets inhalen
+  const laatsteAf = route.blokken.reduce((a, x, k) => x.soort === 'afdaling' ? k : a, -1);
+  const palen = [[tot / 2, 'half', `Halfweg! De helft van de ${Math.round(tot)} kilometer zit erop. Goed nieuws: vanaf nu is het vooral bergaf. Dat was het trouwens al.`]];
+  if (gpsStap !== laatsteAf) palen.push([tot - 2, 'rest', 'Nog twee kilometer. Ski ze mooi, want straks moet je erover opscheppen.']);
+  for (let k = 10; k <= tot - 3; k += 10) if (Math.abs(k - tot / 2) > 1.5) palen.push([k, 'km' + k, ZIN.km[k] || `${k} kilometer op de teller. Goed bezig!`]);
+  palen.sort((x, y) => y[0] - x[0]);
+  let gezegd = false;
+  for (const [waar, sleutel, zin] of palen) if (vorig < waar && g >= waar) {
+    if (!gezegd) gezegd = moedig(sleutel, zin); else { coach.klaar[sleutel] = 1; onthoudCoach(); }
+  }
+  if (gezegd || b.soort !== 'afdaling' || b.km < 3 || gemeld.duw) return;
+  const f = s.langs / b._tot;
+  if (f >= .45 && f <= .62 && coachRust() && !palen.some(x => x[0] > g && x[0] - g < 1.2 && !coach.klaar[x[1]])) { gemeld.duw = 1; moedig('', uitDeHoed('midden')); }
+}
+function zetCoach(aan) {
+  coach.aan = aan; bewaar('skitour-coach', aan ? '1' : '0');
+  $('coachknop').classList.toggle('aan', aan); $('coachknop').setAttribute('aria-pressed', aan);
+  if (!aan) return;
+  if (!stem.aan) zetStem(true);
+  zeg('De coach staat aan. Ik moedig je aan, of je dat nu wil of niet.', false, true);
+}
+$('coachknop').onclick = () => zetCoach(!coach.aan);
+$('coachknop').classList.toggle('aan', coach.aan); $('coachknop').setAttribute('aria-pressed', coach.aan);
+
+// --- muziek: de afspeellijst in Spotify ---
+// De app speelt zelf geen muziek: ze opent de lijst in Spotify, die op de achtergrond doorspeelt.
+const LIJST = 'Boves Navigandum';
+let muziekId = lees('skitour-muziek') || '';
+const lijstId = s => { const m = /playlist[\/:]([A-Za-z0-9]{22})/.exec(s || ''); return m ? m[1] : ''; };
+function tekenMuziek() {
+  $('m-open').href = muziekId ? 'https://open.spotify.com/playlist/' + muziekId : 'https://open.spotify.com/search/' + encodeURIComponent(LIJST) + '/playlists';
+  $('m-open').textContent = muziekId ? `Speel ${LIJST} in Spotify` : `Zoek ${LIJST} in Spotify`;
+  $('m-uitleg').textContent = muziekId ? `De afspeellijst ${LIJST} staat klaar.` : `Ik ken de link van de afspeellijst ${LIJST} nog niet. De knop zoekt ze in je Spotify. Plak hieronder de link, dan opent de knop ze voortaan meteen.`;
+}
+function leesMuziek() {
+  const ruw = $('m-link').value.trim(); if (!ruw) return;
+  const id = lijstId(ruw);
+  if (!id) { $('m-stand').textContent = 'Dat is geen link van een afspeellijst. Ze begint met open.spotify.com/playlist.'; return; }
+  muziekId = id; bewaar('skitour-muziek', id); $('m-link').value = ''; $('m-stand').textContent = 'Bewaard.'; tekenMuziek();
+}
+$('muziekknop').onclick = () => { $('m-stand').textContent = ''; tekenMuziek(); $('muziekvak').showModal(); };
+$('m-link').onchange = leesMuziek;
+$('m-link').addEventListener('paste', () => setTimeout(leesMuziek, 0));
+$('m-dicht').onclick = () => { leesMuziek(); $('muziekvak').close(); };
+
 // --- gps ---
 function onthoudStap() { bewaar('skitour-gpsstap', JSON.stringify({i: gpsStap, t: Date.now(), r: route.gemaakt})); }
 function zetGpsStap(i) {
   gpsStap = i; kand = null; gemeld = {}; onthoudStap();
   if (Date.now() > handTot && huidig !== i) { huidig = i; markeer(); naarStapInLijst(); }
   zeg(stapZin(i, true), true);
+  coachStap(i);
 }
 function volgRoute(p, acc) {
   const s = zoekStap(p), m = $('gpsmelding');
@@ -563,13 +745,14 @@ function volgRoute(p, acc) {
       kand = kand && kand.i === s.i ? {i: s.i, n: kand.n + 1} : {i: s.i, n: 1};
       if (kand.n >= 2) zetGpsStap(s.i);       // twee metingen na elkaar, tegen heen en weer springen
     } else kand = null;
-    if (s.i === gpsStap) onderweg(s);
+    if (s.i === gpsStap) { onderweg(s); coachOnderweg(s); }
   } else {
     m.textContent = s.d > 3000 ? `Je bent ${Math.round(s.d / 1000)} km van de route.` : `Je bent ${Math.round(s.d / 10) * 10} m van de route. Dichtste stap: ${s.i + 1}.`;
     m.classList.add('aan');
     if (gpsStap !== null && acc < 100 && s.d > 220 && s.d < 5000 && ++afTeller === 4 && !wasAf) {
       wasAf = true;
       zeg(`Let op, je bent van de route af. De route ligt op ongeveer ${Math.round(s.d / 50) * 50} meter.`, true);
+      moedig('', uitDeHoed('af'));
     }
   }
   if (gpsStap !== null && Date.now() > handTot && huidig !== gpsStap) { huidig = gpsStap; markeer(); naarStapInLijst(); }
@@ -626,8 +809,10 @@ async function wakker() {
 // --- groep: elkaars locatie ---
 const inst = {naam: lees('skitour-naam') || '', code: lees('skitour-code') || '', id: lees('skitour-id') || '', delen: lees('skitour-delen') === '1'};
 if (!inst.id) { inst.id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); bewaar('skitour-id', inst.id); }
-{ const g = new URLSearchParams(location.hash.slice(1)).get('g');
-  if (g) { inst.code = g.trim().toLowerCase(); bewaar('skitour-code', inst.code); history.replaceState(null, '', location.pathname + location.search); } }
+{ const h = new URLSearchParams(location.hash.slice(1)), g = h.get('g'), m = lijstId('playlist/' + (h.get('m') || ''));
+  if (g) { inst.code = g.trim().toLowerCase(); bewaar('skitour-code', inst.code); }
+  if (m) { muziekId = m; bewaar('skitour-muziek', m); }
+  if (g || m) history.replaceState(null, '', location.pathname + location.search); }
 let leden = [], groepFout = '', groepNu = 0, groepOp = 0, groepBezig = false;
 let tinten = {}; try { tinten = JSON.parse(lees('skitour-tinten') || '{}'); } catch (e) {}
 function tint(id) {
@@ -703,7 +888,7 @@ $('g-deel').onclick = () => {
 $('g-stuur').onclick = async () => {
   leesVak();
   if (!inst.code) { $('g-stand').textContent = 'Vul eerst de groepscode in.'; return; }
-  const link = location.origin + location.pathname + '#g=' + encodeURIComponent(inst.code);
+  const link = location.origin + location.pathname + '#g=' + encodeURIComponent(inst.code) + (muziekId ? '&m=' + muziekId : '');
   const tekst = `Skitour-app: ${link}\nGroepscode: ${inst.code}\nOpen de link in Safari, kies Delen en Zet op beginscherm, en vul bij Groep je voornaam en de code in.`;
   try { if (navigator.share) await navigator.share({text: tekst}); else { await navigator.clipboard.writeText(tekst); $('g-stand').textContent = 'Gekopieerd. Plak het in jullie groepsgesprek.'; } } catch (e) {}
 };
@@ -730,7 +915,7 @@ function proefrit() {
     if (!b) { clearInterval(klok); return; }
     f += SIM / (Math.max(b.min, .5) * 60);
     if (f >= 1) { i++; f = 0; return; }
-    simMin = minuten(b.om) + f * b.min;
+    simMin = minuten(b.om) + f * b.min + Number(par.get('laat') || 0);
     let lat = b.pts[0][0], lon = b.pts[0][1];
     if (b.pts.length > 1) {
       const doel = f * b._tot; let k = 1;
