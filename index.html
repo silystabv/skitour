@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Skitour 3 Vallées</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skitour">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F5F8FA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{
+  --sneeuw:#F5F8FA; --wit:#fff; --inkt:#0F1E28; --grijs:#5B6B76; --lijn:#D9E1E6;
+  --groen:#1D9A55; --blauw:#1565C8; --rood:#D3222A; --zwart:#111;
+  --geel:#FFD400; --stip:#E6007E; --alarm:#B3121A;
+  --rond: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --tekst: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--sneeuw);color:var(--inkt);font-family:var(--tekst);overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit}
+
+#kop{padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;background:var(--wit);border-bottom:1px solid var(--lijn);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#kop h1{font:700 17px/1.1 var(--rond);margin:0;letter-spacing:-.01em}
+#stand{font-size:13px;color:var(--grijs);margin-left:auto}
+#stand b{color:var(--inkt);font-weight:600}
+#alarm{display:none;background:var(--alarm);color:#fff;padding:8px 14px;font-size:14px;font-weight:600;line-height:1.3}
+#alarm.aan{display:block}
+
+#kaartvak{position:relative;flex:1 1 auto;min-height:150px}
+#kaart{position:absolute;inset:0;background:#E9EEF1}
+.leaflet-container{font-family:var(--tekst)}
+.knoppen{position:absolute;right:10px;bottom:12px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.knop{min-width:48px;height:48px;padding:0 14px;border-radius:24px;border:0;background:var(--wit);box-shadow:0 1px 6px rgba(15,30,40,.3);font:600 14px var(--rond);display:flex;align-items:center;gap:6px}
+.knop.aan{background:var(--inkt);color:#fff}
+.knop svg{width:20px;height:20px}
+#gpsmelding{position:absolute;left:10px;right:74px;bottom:12px;z-index:500;background:var(--inkt);color:#fff;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.3;display:none}
+#gpsmelding.aan{display:block}
+
+.plek{font:700 11.5px/1 var(--rond);color:var(--inkt);white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;transform:translate(8px,-6px)}
+.nr{display:grid;place-items:center;width:22px;height:22px;font:700 11.5px/1 var(--rond);color:#fff;border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,30,40,.35)}
+.nr.afdaling{border-radius:50%}
+.nr.lift{border-radius:5px;background:var(--inkt)}
+.nr.voet{border-radius:5px;background:var(--grijs)}
+.mij{width:20px;height:20px;border-radius:50%;background:var(--stip);border:3px solid #fff;box-shadow:0 0 0 2px var(--stip),0 2px 6px rgba(0,0,0,.4)}
+
+#blad{flex:0 0 auto;height:46dvh;background:var(--wit);border-top:1px solid var(--lijn);display:flex;flex-direction:column;transition:height .2s ease;box-shadow:0 -4px 14px rgba(15,30,40,.08)}
+#blad.klein{height:148px}
+#blad.groot{height:78dvh}
+#greep{flex:0 0 auto;border:0;background:none;width:100%;padding:7px 0 3px;display:grid;place-items:center}
+#greep span{display:block;width:44px;height:5px;border-radius:3px;background:var(--lijn)}
+
+#nu{flex:0 0 auto;padding:2px 14px 10px;border-bottom:1px solid var(--lijn)}
+#nu .rij{display:flex;align-items:center;gap:12px}
+#nu .schijf{flex:0 0 auto}
+#nu .naam{font:700 20px/1.15 var(--rond);letter-spacing:-.01em}
+#nu .meta{font-size:14px;color:var(--grijs);margin-top:2px}
+#nu .daarna{font-size:14px;margin-top:8px;display:flex;gap:8px;align-items:center}
+#nu .daarna span.l{color:var(--grijs)}
+#nu .stap{margin-left:auto;display:flex;gap:6px}
+#nu .stap button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--lijn);background:var(--wit);font-size:20px;line-height:1}
+
+.schijf{display:grid;place-items:center;width:38px;height:38px;font:700 16px/1 var(--rond);color:#fff}
+.schijf.afdaling{border-radius:50%}
+.schijf.lift{border-radius:9px;background:var(--inkt)}
+.schijf.voet{border-radius:9px;background:var(--grijs)}
+.k-groen{background:var(--groen)} .k-blauw{background:var(--blauw)} .k-rood{background:var(--rood)} .k-zwart{background:var(--zwart)}
+
+#lijst{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+#samen{padding:10px 14px 4px;font-size:14px;color:var(--grijs)}
+#samen b{color:var(--inkt)}
+h2.etappe{font:700 15px/1.2 var(--rond);margin:0;padding:16px 14px 6px;position:sticky;top:0;background:var(--wit);z-index:2}
+.pauze{margin:6px 14px;padding:9px 12px;border-radius:10px;background:#FFF6CC;font-size:14px;font-weight:600}
+.blok{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:9px 14px;border-left:5px solid transparent}
+.blok .schijf{flex:0 0 auto;width:34px;height:34px;font-size:14px;margin-top:1px}
+.blok .mid{flex:1 1 auto;min-width:0}
+.blok .naam{font:600 16px/1.25 var(--tekst)}
+.blok .meta{font-size:13.5px;color:var(--grijs);margin-top:2px}
+.blok .uur{flex:0 0 auto;font:600 14px/1.6 var(--rond);color:var(--grijs);font-variant-numeric:tabular-nums}
+.blok.nu{background:#FFF9D6;border-left-color:var(--geel)}
+.blok.gedaan{opacity:.45}
+.blok.dicht{background:#FDECEC;border-left-color:var(--alarm)}
+.blok .dichtlabel{display:inline-block;margin-top:4px;background:var(--alarm);color:#fff;font-size:12.5px;font-weight:700;border-radius:5px;padding:2px 7px}
+.punt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.krap{color:#9A5B00;font-weight:600}
+
+#extra{padding:8px 14px 0}
+#extra h3{font:700 15px/1.2 var(--rond);margin:18px 0 6px}
+#extra p,#extra li{font-size:14px;line-height:1.45;margin:0 0 6px}
+#extra ul{margin:0;padding-left:18px}
+#extra table{width:100%;border-collapse:collapse;font-size:14px}
+#extra td{padding:6px 0;border-bottom:1px solid var(--lijn);vertical-align:top}
+#extra td:last-child{text-align:right;font:600 14px var(--rond);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+#extra a.dl{display:inline-block;margin-top:4px;padding:11px 16px;border-radius:24px;background:var(--inkt);color:#fff;font:600 14px var(--rond);text-decoration:none}
+.legende span{display:inline-flex;align-items:center;margin-right:12px;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){#blad{transition:none}}
+@media (min-width:820px){
+  body{flex-direction:row;flex-wrap:wrap}
+  #kop,#alarm{flex:0 0 100%}
+  #kaartvak{height:auto;order:2}
+  #blad,#blad.klein,#blad.groot{height:auto;width:400px;order:1;border-top:0;border-right:1px solid var(--lijn)}
+  #greep{display:none}
+}
+</style>
+</head>
+<body>
+<header id="kop">
+  <h1>Skitour 3 Vallées</h1>
+  <div id="stand">Route laden…</div>
+</header>
+<div id="alarm" role="alert"></div>
+
+<div id="kaartvak">
+  <div id="kaart"></div>
+  <div id="gpsmelding"></div>
+  <div class="knoppen">
+    <button class="knop" id="alles" aria-label="Toon de hele route">Hele route</button>
+    <button class="knop" id="volg" aria-label="Volg mijn positie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      <span>Volg mij</span>
+    </button>
+  </div>
+</div>
+
+<section id="blad" aria-label="Stappen van de route">
+  <button id="greep" aria-label="Lijst groter of kleiner maken"><span></span></button>
+  <div id="nu"></div>
+  <div id="lijst">
+    <div id="samen"></div>
+    <div id="stappen"></div>
+    <div id="extra"></div>
+  </div>
+</section>
+
+<script src="lib/leaflet.js"></script>
+<script>
+'use strict';
+const KLEUR = {groen:'#1D9A55', blauw:'#1565C8', rood:'#D3222A', zwart:'#111111', onbekend:'#7A8891'};
+const LIFT = {gondola:'gondel', chair_lift:'stoeltjeslift', cable_car:'kabelbaan', platter:'sleeplift', drag_lift:'sleeplift', magic_carpet:'loopband', rope_tow:'touwlift'};
+const $ = id => document.getElementById(id);
+const uur = s => s ? s.replace(':', '.').replace(/^0/, '') : '';
+const km = v => Number(v).toFixed(1).replace('.', ',');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const minuten = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+
+let route = null, huidig = Number(localStorage.getItem('skitour-stap') || 0), handmatig = false;
+let volgen = false, mijnPos = null, eersteKeer = true;
+
+const kaart = L.map('kaart', {zoomControl: false, attributionControl: true, preferCanvas: true, zoomSnap: .5})
+  .setView([45.33, 6.58], 12);
+kaart.attributionControl.setPrefix('');
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(kaart);
+const netLaag = L.layerGroup().addTo(kaart);
+const routeLaag = L.layerGroup().addTo(kaart);
+const nrLaag = L.layerGroup().addTo(kaart);
+const nuLaag = L.layerGroup().addTo(kaart);
+let mijnStip = null, mijnCirkel = null;
+
+async function haal(naam) {
+  const r = await fetch(naam + '?t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
+  if (!r.ok) throw new Error(naam + ' ' + r.status);
+  return r.json();
+}
+
+function tekenNetwerk(net) {
+  netLaag.clearLayers();
+  for (const w of net.wegen) {
+    let stijl;
+    if (w.k === 'l') stijl = {color: '#0F1E28', weight: 1, opacity: w.s === 'o' ? .55 : .18, dashArray: '4 4'};
+    else if (w.s === 'o') stijl = {color: KLEUR[w.c] || KLEUR.onbekend, weight: 1.6, opacity: .7};
+    else if (w.s === 'd') stijl = {color: '#8C99A3', weight: 1.2, opacity: .55, dashArray: '2 5'};
+    else stijl = {color: KLEUR[w.c] || KLEUR.onbekend, weight: 1, opacity: .22};
+    stijl.interactive = false;
+    L.polyline(w.p, stijl).addTo(netLaag);
+  }
+}
+
+function tekenRoute() {
+  routeLaag.clearLayers(); nrLaag.clearLayers();
+  for (const b of route.blokken) {
+    L.polyline(b.pts, {color: '#fff', weight: 9, opacity: .95, interactive: false}).addTo(routeLaag);
+  }
+  for (const b of route.blokken) {
+    const dicht = b.status === 'dicht';
+    const stijl = b.soort === 'afdaling' ? {color: KLEUR[b.kleur], weight: 5}
+      : b.soort === 'lift' ? {color: '#0F1E28', weight: 4, dashArray: '2 8', lineCap: 'round'}
+      : {color: '#5B6B76', weight: 3, dashArray: '1 6'};
+    if (dicht) { stijl.color = '#B3121A'; stijl.dashArray = '10 8'; }
+    L.polyline(b.pts, stijl).on('click', () => kies(b.n - 1, true)).addTo(routeLaag);
+    if (b.km >= 0.25 || b.soort === 'lift') {
+      const kl = b.soort === 'afdaling' ? `style="background:${KLEUR[b.kleur]}"` : '';
+      L.marker(b.pts[0], {icon: L.divIcon({className: '', html: `<div class="nr ${b.soort}" ${kl}>${b.n}</div>`, iconSize: [22, 22], iconAnchor: [11, 11]}), keyboard: false})
+        .on('click', () => kies(b.n - 1, true)).addTo(nrLaag);
+    }
+  }
+  const gezien = new Set();
+  for (const p of route.plekken.concat([route.hotel])) {
+    if (gezien.has(p.naam)) continue; gezien.add(p.naam);
+    L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'plek', html: esc(p.naam.split(',')[0]), iconSize: [0, 0]}), interactive: false}).addTo(nrLaag);
+  }
+  nrZicht();
+}
+function nrZicht() { const z = kaart.getZoom(); if (z >= 13) kaart.addLayer(nrLaag); else kaart.removeLayer(nrLaag); }
+kaart.on('zoomend', nrZicht);
+
+function schijf(b, cls = 'schijf') {
+  const k = b.soort === 'afdaling' ? ` k-${b.kleur}` : '';
+  return `<span class="${cls} ${b.soort}${k}">${b.n}</span>`;
+}
+function titel(b) {
+  if (b.soort === 'lift') return 'Lift ' + esc(b.naam) + (b.omlaag ? ' (omlaag)' : '');
+  if (b.soort === 'voet') return b.n === 1 ? 'Te voet naar de piste' : 'Te voet naar het hotel';
+  return b.pistes.map(p => `<span class="punt" style="background:${KLEUR[p.kleur]}"></span>${esc(p.naam)}`).join(' <span style="color:#5B6B76">dan</span> ');
+}
+function meta(b) {
+  if (b.soort === 'lift') {
+    let s = `${LIFT[b.lifttype] || 'lift'}, ${b.min} min`;
+    if (b.sluit) {
+      const marge = minuten(b.sluit) - minuten(b.om);
+      s += `, <span class="${marge < 45 ? 'krap' : ''}">laatste rit ${uur(b.sluit)}</span>`;
+    }
+    if (b.wacht) s += `, opent om ${uur(b.opent)}`;
+    return s;
+  }
+  if (b.soort === 'voet') return `${Math.round(b.km * 1000 / 10) * 10} m`;
+  return `${b.kleur}, ${km(b.km)} km, ongeveer ${b.min} min`;
+}
+
+function tekenLijst() {
+  const tijd = new Date(route.status_gelezen);
+  const hhmm = tijd.toLocaleTimeString('nl-BE', {hour: '2-digit', minute: '2-digit'}).replace(':', '.');
+  const vandaag = tijd.toDateString() === new Date().toDateString();
+  const dag = vandaag ? '' : tijd.toLocaleDateString('nl-BE', {weekday: 'short', day: 'numeric', month: 'numeric'}) + ' ';
+  $('stand').innerHTML = `Status van <b>${dag}${hhmm} uur</b> (${route.status_soort === 'live' ? 'live' : 'voorzien'})`;
+  const dicht = route.blokken.filter(b => b.status === 'dicht');
+  const al = $('alarm');
+  const regels = [];
+  if (dicht.length) regels.push('Let op, dicht op je route: ' + dicht.map(b => `stap ${b.n} (${b.soort === 'lift' ? 'lift ' + b.naam : b.dicht.join(', ')})`).join('; ') + '.');
+  for (const w of route.weggevallen) regels.push('Weggevallen: ' + w + '.');
+  for (const p of route.problemen) regels.push('Controle: ' + p + '.');
+  al.textContent = regels.join(' ');
+  al.classList.toggle('aan', regels.length > 0);
+
+  $('samen').innerHTML = `<b>${km(route.piste_km)} km piste</b>, ${route.liften} liften. Vertrek ${uur(route.start)} uur, terug rond ${uur(route.einde)} uur.`;
+  let h = '', et = null;
+  for (const b of route.blokken) {
+    if (b.pauze) h += `<div class="pauze">${esc(b.pauze)}</div>`;
+    if (b.etappe !== et) { et = b.etappe; h += `<h2 class="etappe">${esc(et)}</h2>`; }
+    h += `<button class="blok${b.status === 'dicht' ? ' dicht' : ''}" data-i="${b.n - 1}">${schijf(b)}<span class="mid"><div class="naam">${titel(b)}</div><div class="meta">${meta(b)}</div>${b.status === 'dicht' ? `<span class="dichtlabel">Dicht${b.dicht.length ? ': ' + esc(b.dicht.join(', ')) : ''}</span>` : ''}</span><span class="uur">${uur(b.om)}</span></button>`;
+  }
+  $('stappen').innerHTML = h;
+  let x = '<h3>Uiterste uren</h3><table>';
+  for (const u of route.uiterste) x += `<tr><td>${esc(u.naam)}<br><span style="color:#5B6B76">${esc(u.waarvoor)}</span></td><td>${u.status === 'open' ? uur(u.sluit) : '<span style="color:#B3121A">dicht</span>'}</td></tr>`;
+  x += '</table>';
+  x += '<h3>Als het uitloopt</h3><ul><li>Later dan 14.45 uur terug in Mottaret: sla La Masse over en ga met Plattières en Côte Brune naar Val Thorens.</li><li>Niet naar Méribel-Centre afdalen: daar is geen lift open om terug te komen.</li><li>Tijd over op het einde: Funitel Péclet vlak bij het hotel.</li></ul>';
+  x += '<h3>Kaart</h3><p class="legende"><span><i class="punt" style="background:#1D9A55"></i>groen</span><span><i class="punt" style="background:#1565C8"></i>blauw</span><span><i class="punt" style="background:#D3222A"></i>rood</span><span><i class="punt" style="background:#111"></i>zwart</span></p><p>Dik: jouw route. Dun: de andere open pistes. Grijs gestippeld: dicht. Zwart gestreept: lift. Roze stip: jij.</p>';
+  x += '<h3>Route in Komoot</h3><p>Download het bestand en kies Delen, Komoot.</p><a class="dl" href="skitour-3-vallees.gpx" download>Download GPX</a>';
+  x += '<p style="margin-top:18px;color:#5B6B76">Afstanden zijn op de kaart gemeten. Tijden zijn een schatting voor snelle skiërs, zonder lange wachtrijen. De piste gaat altijd voor op de app: volg de borden en afsluitingen ter plaatse.</p>';
+  $('extra').innerHTML = x;
+  markeer();
+}
+
+function markeer() {
+  if (!route) return;
+  huidig = Math.max(0, Math.min(huidig, route.blokken.length - 1));
+  const b = route.blokken[huidig], v = route.blokken[huidig + 1];
+  document.querySelectorAll('.blok').forEach(el => {
+    const i = Number(el.dataset.i);
+    el.classList.toggle('nu', i === huidig);
+    el.classList.toggle('gedaan', i < huidig);
+  });
+  $('nu').innerHTML = `<div class="rij">${schijf(b)}<div style="min-width:0"><div class="naam">${titel(b)}</div><div class="meta">${meta(b)}</div></div></div>
+    <div class="daarna"><span class="l">Daarna</span><span style="min-width:0">${v ? (v.soort === 'lift' ? 'lift ' + esc(v.naam) : v.soort === 'voet' ? 'te voet naar het hotel' : v.pistes.map(p => `<span class="punt" style="background:${KLEUR[p.kleur]}"></span>${esc(p.naam)}`).join(', ')) : 'je bent er'}</span>
+    <span class="stap"><button id="terug" aria-label="Vorige stap">‹</button><button id="verder" aria-label="Volgende stap">›</button></span></div>`;
+  $('terug').onclick = () => kies(huidig - 1, false, true);
+  $('verder').onclick = () => kies(huidig + 1, false, true);
+  nuLaag.clearLayers();
+  L.polyline(b.pts, {color: '#FFD400', weight: 15, opacity: .75, interactive: false}).addTo(nuLaag);
+  nuLaag.eachLayer(l => l.bringToBack && l.bringToBack());
+  localStorage.setItem('skitour-stap', huidig);
+}
+
+function kies(i, zoom, metHand) {
+  if (!route) return;
+  huidig = Math.max(0, Math.min(i, route.blokken.length - 1));
+  if (metHand || zoom) handmatig = true;
+  markeer();
+  const el = document.querySelector(`.blok[data-i="${huidig}"]`);
+  if (el && !$('blad').classList.contains('klein')) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  if (zoom || metHand) {
+    zetVolgen(false);
+    const blad = $('blad');
+    if (zoom && blad.classList.contains('groot')) { blad.classList.remove('groot'); kaart.invalidateSize(); }
+    kaart.fitBounds(L.latLngBounds(route.blokken[huidig].pts).pad(.35), {maxZoom: 16});
+  }
+}
+$('stappen').addEventListener('click', e => { const el = e.target.closest('.blok'); if (el) kies(Number(el.dataset.i), true); });
+
+// --- gps ---
+function afstandTotBlok(p, pts) {
+  const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 110540;
+  let best = 1e9;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = (pts[i][1] - p[1]) * kx, ay = (pts[i][0] - p[0]) * ky, bx = (pts[i + 1][1] - p[1]) * kx, by = (pts[i + 1][0] - p[0]) * ky;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    let t = l2 ? -(ax * dx + ay * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (d < best) best = d;
+  }
+  return best;
+}
+function zoekStap(p) {
+  // dichtste stap; bij twijfel de stap die het dichtst bij de huidige ligt en niet teruggaat
+  let best = null;
+  route.blokken.forEach((b, i) => {
+    const d = afstandTotBlok(p, b.pts);
+    const straf = i < huidig ? 60 + (huidig - i) * 8 : (i - huidig) * 4;
+    const score = d + Math.min(straf, 120);
+    if (!best || score < best.score) best = {i, d, score};
+  });
+  return best;
+}
+function opPositie(pos) {
+  const p = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy || 30;
+  mijnPos = p;
+  if (!mijnStip) {
+    mijnCirkel = L.circle(p, {radius: acc, color: '#E6007E', weight: 1, fillOpacity: .08, interactive: false}).addTo(kaart);
+    mijnStip = L.marker(p, {icon: L.divIcon({className: '', html: '<div class="mij"></div>', iconSize: [20, 20], iconAnchor: [10, 10]}), interactive: false, zIndexOffset: 1000}).addTo(kaart);
+  } else { mijnStip.setLatLng(p); mijnCirkel.setLatLng(p).setRadius(acc); }
+  const m = $('gpsmelding');
+  if (route) {
+    const s = zoekStap(p);
+    if (s.d <= 160) {
+      m.classList.remove('aan');
+      if (!handmatig || s.i === huidig) { handmatig = false; if (s.i !== huidig) { huidig = s.i; markeer(); const el = document.querySelector(`.blok[data-i="${huidig}"]`); if (el && !$('blad').classList.contains('klein')) el.scrollIntoView({block: 'center', behavior: 'smooth'}); } }
+    } else {
+      m.textContent = s.d > 3000 ? `Je bent ${Math.round(s.d / 1000)} km van de route.` : `Je bent ${Math.round(s.d / 10) * 10} m van de route. Dichtste stap: ${s.i + 1}.`;
+      m.classList.add('aan');
+    }
+  }
+  if (volgen) kaart.setView(p, eersteKeer ? 15.5 : Math.max(kaart.getZoom(), 14), {animate: true});
+  eersteKeer = false;
+}
+function gpsFout(e) {
+  const m = $('gpsmelding');
+  m.textContent = e.code === 1 ? 'Geen toegang tot je locatie. Zet ze aan bij Instellingen, Privacy, Locatievoorzieningen, Safari.' : 'Nog geen gps-signaal. Ga even buiten staan.';
+  m.classList.add('aan');
+  if (e.code === 1) zetVolgen(false);
+}
+let watchId = null;
+function zetVolgen(aan) {
+  volgen = aan;
+  $('volg').classList.toggle('aan', aan);
+  if (aan) {
+    eersteKeer = true; handmatig = false;
+    if (!('geolocation' in navigator)) { gpsFout({code: 2}); return; }
+    if (watchId === null) watchId = navigator.geolocation.watchPosition(opPositie, gpsFout, {enableHighAccuracy: true, maximumAge: 3000, timeout: 20000});
+    else if (mijnPos) kaart.setView(mijnPos, Math.max(kaart.getZoom(), 15));
+    localStorage.setItem('skitour-gps', '1');
+  }
+}
+$('volg').onclick = () => zetVolgen(!volgen);
+kaart.on('dragstart', () => { if (volgen) zetVolgen(false); });
+$('alles').onclick = () => { zetVolgen(false); if (route) kaart.fitBounds(L.latLngBounds(route.blokken.flatMap(b => b.pts)).pad(.05)); };
+
+// --- blad ---
+const standen = ['', 'groot', 'klein'];
+$('greep').onclick = () => {
+  const b = $('blad'), i = standen.findIndex(s => s ? b.classList.contains(s) : !b.classList.contains('groot') && !b.classList.contains('klein'));
+  b.classList.remove('groot', 'klein');
+  const nieuw = standen[(i + 1) % standen.length];
+  if (nieuw) b.classList.add(nieuw);
+  setTimeout(() => kaart.invalidateSize(), 230);
+};
+
+// --- laden en verversen ---
+let eersteLading = true;
+async function laad() {
+  try {
+    const r = await haal('route.json');
+    const gewijzigd = !route || r.gemaakt !== route.gemaakt;
+    const statusNieuw = !route || r.status_gelezen !== route.status_gelezen;
+    route = r;
+    if (gewijzigd || statusNieuw) { tekenRoute(); tekenLijst(); }
+    if (eersteLading) {
+      eersteLading = false;
+      kaart.invalidateSize();
+      kaart.fitBounds(L.latLngBounds(route.blokken.flatMap(b => b.pts)).pad(.05));
+      if (localStorage.getItem('skitour-gps') === '1') zetVolgen(true);
+    }
+    if (statusNieuw) haal('netwerk.json').then(tekenNetwerk).catch(() => {});
+  } catch (e) {
+    if (!route) $('stand').textContent = 'Geen verbinding. Probeer opnieuw met bereik.';
+  }
+}
+laad();
+setInterval(laad, 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) laad(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
