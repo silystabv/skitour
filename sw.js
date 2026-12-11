@@ -1,5 +1,5 @@
 // Offline: de app zelf uit de cache, route en status altijd eerst van het net.
-const CACHE = 'skitour-v4';
+const CACHE = 'skitour-v5';
 const SCHIL = ['./', 'index.html', 'lib/leaflet.js', 'lib/leaflet.css', 'icon-180.png', 'manifest.webmanifest',
   'route.json', 'netwerk.json', 'skitour-3-vallees.pdf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SCHIL)).then(() => self.skipWaiting())); });

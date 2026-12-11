@@ -214,8 +214,9 @@ h2.etappe{font:700 15px/1.2 var(--rond);margin:0;padding:16px 14px 6px;position:
   <div class="rij"><a class="vol" id="m-open" target="_blank" rel="noopener">Open in Spotify</a></div>
   <p>Zet de lijst op in Spotify en kom terug naar deze app. De muziek speelt door, de stem en de coach praten erbovenop.</p>
   <label>Link van de afspeellijst<input id="m-link" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" placeholder="Plak hier de link uit Spotify"></label>
+  <div class="rij"><button id="m-plak">Plak de link</button></div>
   <p id="m-stand"></p>
-  <p>In Spotify: open de lijst, tik op de drie puntjes, Delen, Kopieer link. Plak ze hier een keer; met "Stuur de code door" bij Groep krijgen de anderen ze mee.</p>
+  <p>In Spotify: open de lijst, tik op de drie puntjes, Delen, Kopieer link. Kom terug en tik op "Plak de link"; met "Stuur de code door" bij Groep krijgen de anderen ze mee.</p>
   <div class="rij"><button id="m-dicht">Sluiten</button></div>
 </dialog>
 
@@ -708,22 +709,39 @@ $('coachknop').classList.toggle('aan', coach.aan); $('coachknop').setAttribute('
 // --- muziek: de afspeellijst in Spotify ---
 // De app speelt zelf geen muziek: ze opent de lijst in Spotify, die op de achtergrond doorspeelt.
 const LIJST = 'Boves Navigandum';
-let muziekId = lees('skitour-muziek') || '';
-const lijstId = s => { const m = /playlist[\/:]([A-Za-z0-9]{22})/.exec(s || ''); return m ? m[1] : ''; };
-function tekenMuziek() {
-  $('m-open').href = muziekId ? 'https://open.spotify.com/playlist/' + muziekId : 'https://open.spotify.com/search/' + encodeURIComponent(LIJST) + '/playlists';
-  $('m-open').textContent = muziekId ? `Speel ${LIJST} in Spotify` : `Zoek ${LIJST} in Spotify`;
-  $('m-uitleg').textContent = muziekId ? `De afspeellijst ${LIJST} staat klaar.` : `Ik ken de link van de afspeellijst ${LIJST} nog niet. De knop zoekt ze in je Spotify. Plak hieronder de link, dan opent de knop ze voortaan meteen.`;
+// Spotify geeft verschillende soorten links: open.spotify.com/playlist/…, een korte spotify.link/… of spotify:playlist:…
+function lijstUrl(s) {
+  s = String(s || '').trim();
+  if (/^[A-Za-z0-9]{22}$/.test(s)) return 'https://open.spotify.com/playlist/' + s;
+  const uri = /spotify:playlist:([A-Za-z0-9]{22})/.exec(s); if (uri) return 'https://open.spotify.com/playlist/' + uri[1];
+  const m = /https?:\/\/\S+/.exec(s); if (!m) return '';
+  try {
+    const u = new URL(m[0]);
+    if (!/(^|\.)spotify\.(com|link)$|(^|\.)spotify\.app\.link$/.test(u.hostname)) return '';
+    const pl = /playlist\/([A-Za-z0-9]{22})/.exec(u.pathname);
+    return pl ? 'https://open.spotify.com/playlist/' + pl[1] : 'https://' + u.hostname + u.pathname;
+  } catch (e) { return ''; }
 }
-function leesMuziek() {
-  const ruw = $('m-link').value.trim(); if (!ruw) return;
-  const id = lijstId(ruw);
-  if (!id) { $('m-stand').textContent = 'Dat is geen link van een afspeellijst. Ze begint met open.spotify.com/playlist.'; return; }
-  muziekId = id; bewaar('skitour-muziek', id); $('m-link').value = ''; $('m-stand').textContent = 'Bewaard.'; tekenMuziek();
+let muziekUrl = lijstUrl(lees('skitour-muziek'));
+function tekenMuziek() {
+  $('m-open').href = muziekUrl || 'https://open.spotify.com/search/' + encodeURIComponent(LIJST) + '/playlists';
+  $('m-open').textContent = muziekUrl ? `Speel ${LIJST} in Spotify` : `Zoek ${LIJST} in Spotify`;
+  $('m-uitleg').textContent = muziekUrl ? `De afspeellijst ${LIJST} staat klaar.` : `Ik ken de link van de afspeellijst ${LIJST} nog niet. De knop zoekt ze in je Spotify. Plak hieronder de link, dan opent de knop ze voortaan meteen.`;
+}
+function leesMuziek(ruw) {
+  ruw = String(typeof ruw === 'string' ? ruw : $('m-link').value).trim(); if (!ruw) return;
+  const url = lijstUrl(ruw);
+  if (!url) { $('m-stand').textContent = 'Ik herken hier geen link van Spotify in. Kopieer de link opnieuw in Spotify (drie puntjes, Delen, Kopieer link).'; return; }
+  muziekUrl = url; bewaar('skitour-muziek', url); $('m-link').value = ''; $('m-stand').textContent = 'Bewaard. De knop hierboven opent nu de lijst.'; tekenMuziek();
 }
 $('muziekknop').onclick = () => { $('m-stand').textContent = ''; tekenMuziek(); $('muziekvak').showModal(); };
-$('m-link').onchange = leesMuziek;
-$('m-link').addEventListener('paste', () => setTimeout(leesMuziek, 0));
+$('m-link').onchange = () => leesMuziek();
+$('m-link').addEventListener('input', () => { if (lijstUrl($('m-link').value)) leesMuziek(); });
+$('m-link').addEventListener('paste', e => { const k = e.clipboardData && e.clipboardData.getData('text'); if (k) { e.preventDefault(); $('m-link').value = k; leesMuziek(k); } });
+$('m-plak').onclick = async () => {
+  try { const k = await navigator.clipboard.readText(); if (k) { $('m-link').value = k; leesMuziek(k); } else $('m-stand').textContent = 'Het klembord is leeg. Kopieer eerst de link in Spotify.'; }
+  catch (e) { $('m-stand').textContent = 'Plakken werd geweigerd. Hou je vinger op het veld en kies Plak.'; }
+};
 $('m-dicht').onclick = () => { leesMuziek(); $('muziekvak').close(); };
 
 // --- gps ---
@@ -809,9 +827,9 @@ async function wakker() {
 // --- groep: elkaars locatie ---
 const inst = {naam: lees('skitour-naam') || '', code: lees('skitour-code') || '', id: lees('skitour-id') || '', delen: lees('skitour-delen') === '1'};
 if (!inst.id) { inst.id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); bewaar('skitour-id', inst.id); }
-{ const h = new URLSearchParams(location.hash.slice(1)), g = h.get('g'), m = lijstId('playlist/' + (h.get('m') || ''));
+{ const h = new URLSearchParams(location.hash.slice(1)), g = h.get('g'), m = lijstUrl(h.get('m'));
   if (g) { inst.code = g.trim().toLowerCase(); bewaar('skitour-code', inst.code); }
-  if (m) { muziekId = m; bewaar('skitour-muziek', m); }
+  if (m) { muziekUrl = m; bewaar('skitour-muziek', m); }
   if (g || m) history.replaceState(null, '', location.pathname + location.search); }
 let leden = [], groepFout = '', groepNu = 0, groepOp = 0, groepBezig = false;
 let tinten = {}; try { tinten = JSON.parse(lees('skitour-tinten') || '{}'); } catch (e) {}
@@ -888,7 +906,7 @@ $('g-deel').onclick = () => {
 $('g-stuur').onclick = async () => {
   leesVak();
   if (!inst.code) { $('g-stand').textContent = 'Vul eerst de groepscode in.'; return; }
-  const link = location.origin + location.pathname + '#g=' + encodeURIComponent(inst.code) + (muziekId ? '&m=' + muziekId : '');
+  const link = location.origin + location.pathname + '#g=' + encodeURIComponent(inst.code) + (muziekUrl ? '&m=' + encodeURIComponent(muziekUrl) : '');
   const tekst = `Skitour-app: ${link}\nGroepscode: ${inst.code}\nOpen de link in Safari, kies Delen en Zet op beginscherm, en vul bij Groep je voornaam en de code in.`;
   try { if (navigator.share) await navigator.share({text: tekst}); else { await navigator.clipboard.writeText(tekst); $('g-stand').textContent = 'Gekopieerd. Plak het in jullie groepsgesprek.'; } } catch (e) {}
 };
