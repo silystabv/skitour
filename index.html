@@ -260,7 +260,7 @@ function tekenLijst() {
   x += '<h3>Uiterste uren</h3><table>';
   for (const u of route.uiterste) x += `<tr><td>${esc(u.naam)}<br><span style="color:#5B6B76">${esc(u.waarvoor)}</span></td><td>${u.status === 'open' ? uur(u.sluit) : '<span style="color:#B3121A">dicht</span>'}</td></tr>`;
   x += '</table>';
-  x += '<h3>Als het uitloopt</h3><ul><li>Later dan 14.45 uur terug in Mottaret: sla La Masse over en ga met Plattières en Côte Brune naar Val Thorens.</li><li>Niet naar Méribel-Centre afdalen: daar is geen lift open om terug te komen.</li><li>Tijd over op het einde: Funitel Péclet vlak bij het hotel.</li></ul>';
+  x += '<h3>Als het uitloopt</h3><ul>' + (route.tips || []).map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
   x += '<h3>Kaart</h3><p class="legende"><span><i class="punt" style="background:#1D9A55"></i>groen</span><span><i class="punt" style="background:#1565C8"></i>blauw</span><span><i class="punt" style="background:#D3222A"></i>rood</span><span><i class="punt" style="background:#111"></i>zwart</span></p><p>Dik: jouw route. Dun: de andere open pistes. Grijs gestippeld: dicht. Zwart gestreept: lift. Roze stip: jij.</p>';
   x += '<h3>Route in Komoot</h3><p>Download het bestand en kies Delen, Komoot.</p><a class="dl" href="skitour-3-vallees.gpx" download>Download GPX</a>';
   x += '<p style="margin-top:18px;color:#5B6B76">Afstanden zijn op de kaart gemeten. Tijden zijn een schatting voor snelle skiërs, zonder lange wachtrijen. De piste gaat altijd voor op de app: volg de borden en afsluitingen ter plaatse.</p>';
